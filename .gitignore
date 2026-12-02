@@ -1,0 +1,6 @@
+target/
+puzzles/
+
+__pycache__/
+.venv/
+inputs/
