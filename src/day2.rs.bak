@@ -1,0 +1,136 @@
+pub fn solve(input: String) -> (u32, u32) {
+    // it doesnt seem to be able to step backwards
+    // it does wrap around i think
+    // i think we eventually need to make each node have distances
+    // i totally misunderstood, i got the input confused with the waypoints; this is way easier, i was doing i distance calc per node
+    // it doesnt loop, waypoints are infinite. this is a  way easier problem than i thought lol
+    // i had this whole precomputed nodes graph thing going on, very goofy
+
+    let mut distance = 0;
+    let mut cur_waypoint = 'r';
+    // keep a running count of ROYGBV instructions
+    let mut char_counts = [0, 0, 0, 0, 0, 0];
+
+    // part 1 lookup
+    // this is dumb, but possibly the fastest way? im sure theres some precomputed table lookup construct
+    for op in input.chars() {
+        // should probably combine this
+        match op {
+            'r' => char_counts[0] += 1,
+            'o' => char_counts[1] += 1,
+            'y' => char_counts[2] += 1,
+            'g' => char_counts[3] += 1,
+            'b' => char_counts[4] += 1,
+            'v' => char_counts[5] += 1,
+            _ => panic!(),
+        };
+
+        distance += match cur_waypoint {
+            'r' => match op {
+                'r' => 6,
+                'o' => 1,
+                'y' => 2,
+                'g' => 3,
+                'b' => 4,
+                'v' => 5,
+                _ => panic!(),
+            },
+            'o' => match op {
+                'r' => 5,
+                'o' => 6,
+                'y' => 1,
+                'g' => 2,
+                'b' => 3,
+                'v' => 4,
+                _ => panic!(),
+            },
+            'y' => match op {
+                'r' => 4,
+                'o' => 5,
+                'y' => 6,
+                'g' => 1,
+                'b' => 2,
+                'v' => 3,
+                _ => panic!(),
+            },
+            'g' => match op {
+                'r' => 3,
+                'o' => 4,
+                'y' => 5,
+                'g' => 6,
+                'b' => 1,
+                'v' => 2,
+                _ => panic!(),
+            },
+            'b' => match op {
+                'r' => 2,
+                'o' => 3,
+                'y' => 4,
+                'g' => 5,
+                'b' => 6,
+                'v' => 1,
+                _ => panic!(),
+            },
+            'v' => match op {
+                'r' => 1,
+                'o' => 2,
+                'y' => 3,
+                'g' => 4,
+                'b' => 5,
+                'v' => 6,
+                _ => panic!(),
+            },
+            _ => panic!(),
+        };
+        cur_waypoint = op;
+    }
+
+    println!("{:?}", char_counts);
+
+    // part 2
+    let mut max_distance = 0;
+
+    for op in input.chars() {
+        max_distance += match cur_waypoint {
+            'r' => {
+                if char_counts[0] > 0 {
+                    cur_waypoint = op;
+                    char_counts[0] -= 1;
+                    6
+                } else if char_counts[5] > 0 {
+                    cur_waypoint = op;
+                    char_counts[0] -= 1;
+                    5    
+
+                // etc
+
+                } else {
+                    0
+                }
+            }
+            // etc
+
+            _ => panic!(),
+        };
+    }
+
+    (distance, max_distance)
+}
+
+#[cfg(test)]
+mod tests {
+    const INPUT1: &str = "obbvb";
+    const INPUT2: &str = "roygbv";
+    const INPUT3: &str = "vbgyor";
+    const INPUT4: &str = "vvvvvv";
+    const INPUT5: &str = "vrvbvg";
+
+    #[test]
+    fn solve() {
+        // assert_eq!(super::solve(INPUT1.to_string()), (16, 0));
+        // assert_eq!(super::solve(INPUT2.to_string()), (11, 0));
+        // assert_eq!(super::solve(INPUT3.to_string()), (30, 0));
+        // assert_eq!(super::solve(INPUT4.to_string()), (35, 0));
+        assert_eq!(super::solve(INPUT5.to_string()), (21, 33));
+    }
+}

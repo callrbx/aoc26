@@ -1,5 +1,6 @@
 mod bench;
 mod day1;
+mod day2;
 
 use std::{env, fs};
 
@@ -22,6 +23,7 @@ fn main() {
 
     match day {
         1 => bench("Day 1", input, day1::solve),
+        2 => bench("Day 2", input, day2::solve),
         _ => panic!("day {day} not solved"),
     };
 }
