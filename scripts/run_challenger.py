@@ -38,6 +38,9 @@ AGENTS = ROOT / "AGENTS.md"
 SCORED = re.compile(r"^Day (\d+): \((.*)\)  median ([\d.]+)µs  min ([\d.]+)µs$", re.M)
 RUST_BLOCK = re.compile(r"```rust\n(.*?)```", re.S)
 TIMEOUT_S = 1800
+# Output budget, thinking included, for every provider. Without it an
+# OpenAI-compatible server applies its own default, which can be much lower.
+MAX_TOKENS = 64000
 
 CORRECT = "Correct. Your code is now locked."
 
@@ -70,7 +73,7 @@ class OpenAICompatible:
         if key := os.environ.get(self.opts.api_key_env or ""):
             headers["Authorization"] = f"Bearer {key}"
 
-        body = {"model": self.opts.model, "messages": self.messages}
+        body = {"model": self.opts.model, "messages": self.messages, "max_tokens": MAX_TOKENS}
         req = urllib.request.Request(
             self.opts.endpoint.rstrip("/") + "/chat/completions",
             data=json.dumps(body).encode(),
@@ -111,8 +114,6 @@ class Anthropic:
     the result would no longer be this challenger's.
     """
 
-    MAX_TOKENS = 64000
-
     def __init__(self, opts, system: str):
         import anthropic  # only needed for this provider
 
@@ -128,7 +129,7 @@ class Anthropic:
         start = time.monotonic()
         with self.client.messages.stream(
             model=self.opts.model,
-            max_tokens=self.MAX_TOKENS,
+            max_tokens=MAX_TOKENS,
             system=self.system,
             thinking={"type": "adaptive", "display": "summarized"},
             output_config={"effort": self.opts.effort},
@@ -215,7 +216,7 @@ def write_main(crate: Path) -> None:
         if (m := re.fullmatch(r"day(\d+)\.rs", f.name))
     )
     mods = "".join(f"mod day{d};\n" for d in days)
-    arms = "".join(f'        {d} => bench("Day {d}", input, day{d}::solve),\n' for d in days)
+    arms = "".join(f'        {d} => {{ bench("Day {d}", input, day{d}::solve); }}\n' for d in days)
     (crate / "src/main.rs").write_text(f"""mod bench;
 {mods}
 use bench::bench;
